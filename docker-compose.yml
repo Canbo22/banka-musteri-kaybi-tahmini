@@ -1,0 +1,49 @@
+services:
+  veritabani:
+    image: postgres:16-alpine
+    container_name: banka_veritabani
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: banka
+      POSTGRES_USER: banka
+      POSTGRES_PASSWORD: banka123
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - banka_verisi:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U banka -d banka"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: banka_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ogrenci@ornek.com
+      PGADMIN_DEFAULT_PASSWORD: banka123
+      PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+    ports:
+      - "5050:80"
+    volumes:
+      - ./pgadmin_sunucular.json:/pgadmin4/servers.json:ro
+    depends_on:
+      veritabani:
+        condition: service_healthy
+  uygulama:
+    build: .
+    container_name: banka_uygulama
+    restart: unless-stopped
+    environment:
+      DB_HOST: veritabani
+      DB_NAME: banka
+      DB_USER: banka
+      DB_PASSWORD: banka123
+    ports:
+      - "5000:5000"
+    depends_on:
+      veritabani:
+        condition: service_healthy
+volumes:
+  banka_verisi:
