@@ -15,8 +15,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 app = Flask(__name__, template_folder="sablonlar", static_folder="static")
-DB = dict(host=os.getenv("DB_HOST", "veritabani"), dbname=os.getenv("DB_NAME", "banka"),
-          user=os.getenv("DB_USER", "banka"), password=os.getenv("DB_PASSWORD", "banka123"), port=5432)
+DB = dict(host=os.getenv("DB_HOST", "127.0.0.1"), dbname=os.getenv("DB_NAME", "banka"),
+          user=os.getenv("DB_USER", "banka"), password=os.getenv("DB_PASSWORD", "banka123"),
+          port=int(os.getenv("DB_PORT", "5433")))
 VERI_URL = "https://raw.githubusercontent.com/sharmaroshan/Churn-Modelling-Dataset/master/Churn_Modelling.csv"
 SAYISAL = ["kredi_skoru", "yas", "banka_yili", "bakiye", "urun_sayisi", "kredi_karti", "aktif", "tahmini_maas"]
 KATEGORIK = ["ulke", "cinsiyet"]
@@ -125,8 +126,12 @@ def ornek_musterileri_ekle():
     ]
     import pandas as pd
     with baglan() as conn:
-        conn.execute("DELETE FROM musteri_kayitlari WHERE ornek_mi=TRUE")
+        mevcut_adlar = {r["soyad"] for r in conn.execute(
+            "SELECT soyad FROM musteri_kayitlari WHERE ornek_mi=TRUE"
+        ).fetchall()}
     for ad, skor, ulke, cinsiyet, yas, yil, bakiye, urun, kart, aktif, maas in ornekler:
+        if ad in mevcut_adlar:
+            continue
         satir = dict(zip(OZELLIKLER, [skor, yas, yil, bakiye, urun, kart, aktif, maas, ulke, cinsiyet]))
         olasilik = float(MODELLER[SECILEN].predict_proba(pd.DataFrame([satir]))[0][1])
         with baglan() as conn:
@@ -171,4 +176,4 @@ def ana_sayfa():
                            secilen=SECILEN, etiketler=ETIKETLER, tarih=datetime.now())
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host=os.getenv("APP_HOST", "127.0.0.1"), port=int(os.getenv("APP_PORT", "5001")))

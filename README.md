@@ -24,6 +24,16 @@ Bilgisayardaki pgAdmin 4 uygulamasını kullanmak istersen **Register > Server**
 
 İlk açılışta Docker Python paketlerini indirir, PostgreSQL veritabanını oluşturur ve 10.000 örnek müşteriyi ekler. Bu ilk hazırlık birkaç dakika sürebilir. Durumu görmek için `docker compose logs -f uygulama` komutunu kullan; başlangıç tamamlanınca `Ctrl+C` ile günlük ekranından çıkabilirsin (uygulama çalışmaya devam eder).
 
+## PyCharm ile çalıştırma
+
+`banka_projesi` klasörünü PyCharm'da aç. Python yorumlayıcısı olarak
+`.venv/Scripts/python.exe` dosyasını seç. Gerekli paketleri kurmak için
+`.venv` ortamında `pip install -r gerekenler.txt` komutunu kullanabilirsin.
+
+Docker'da `docker compose up -d veritabani pgadmin` komutuyla veritabanını
+başlat. PyCharm'da `uygulama.py` dosyasını çalıştırıp
+http://127.0.0.1:5001 adresini aç. Docker'daki site 5000 portunu kullanır.
+
 ## pgAdmin bağlantısı
 
 pgAdmin giriş ekranı:

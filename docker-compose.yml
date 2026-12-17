@@ -37,9 +37,12 @@ services:
     restart: unless-stopped
     environment:
       DB_HOST: veritabani
+      DB_PORT: "5432"
       DB_NAME: banka
       DB_USER: banka
       DB_PASSWORD: banka123
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "5000"
     ports:
       - "5000:5000"
     depends_on:
