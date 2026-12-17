@@ -100,19 +100,32 @@ veritabaniyi_hazirla()
 MODELLER, METRIKLER, SECILEN = modelleri_egit()
 
 def ornek_musterileri_ekle():
-    """Gösterim için gündelik Türkçe adlarla beş tahmin kaydı hazırlar."""
-    with baglan() as conn:
-        adet = conn.execute("SELECT COUNT(*) AS adet FROM musteri_kayitlari WHERE ornek_mi=TRUE").fetchone()["adet"]
-    if adet:
-        return
+    """Gösterim için farklı Türkçe adlarla 20 tahmin kaydı hazırlar."""
     ornekler = [
-        ("Canberk Tez", 690, "Fransa", "Erkek", 31, 4, 12500, 1, 1, 1, 62000),
-        ("Canberk Tez", 580, "Almanya", "Erkek", 52, 8, 142000, 3, 1, 0, 84000),
-        ("Canberk Tez", 730, "İspanya", "Kadın", 28, 3, 68000, 2, 1, 1, 51000),
-        ("Canberk Tez", 610, "Almanya", "Erkek", 44, 1, 97000, 1, 0, 0, 105000),
-        ("Canberk Tez", 780, "Fransa", "Kadın", 36, 7, 0, 2, 1, 1, 93000),
+        ("Ali Yılmaz", 690, "Fransa", "Erkek", 31, 4, 12500, 1, 1, 1, 62000),
+        ("Ayşe Kaya", 580, "Almanya", "Kadın", 52, 8, 142000, 3, 1, 0, 84000),
+        ("Mehmet Demir", 730, "İspanya", "Erkek", 28, 3, 68000, 2, 1, 1, 51000),
+        ("Zeynep Şahin", 610, "Almanya", "Kadın", 44, 1, 97000, 1, 0, 0, 105000),
+        ("Canberk Tez", 780, "Fransa", "Erkek", 36, 7, 0, 2, 1, 1, 93000),
+        ("Elif Çelik", 650, "Fransa", "Kadın", 29, 2, 35000, 2, 1, 1, 72000),
+        ("Mustafa Aydın", 540, "Almanya", "Erkek", 58, 9, 168000, 3, 1, 0, 110000),
+        ("Fatma Özdemir", 720, "İspanya", "Kadın", 33, 6, 84000, 2, 1, 1, 67000),
+        ("Burak Arslan", 600, "Fransa", "Erkek", 41, 1, 20000, 1, 0, 0, 91000),
+        ("Ece Yıldız", 810, "Almanya", "Kadın", 26, 2, 0, 1, 1, 1, 58000),
+        ("Ahmet Doğan", 675, "İspanya", "Erkek", 47, 10, 122000, 2, 1, 0, 124000),
+        ("Merve Kılıç", 560, "Fransa", "Kadın", 39, 5, 73000, 3, 1, 1, 76000),
+        ("Emre Koç", 745, "Almanya", "Erkek", 34, 4, 99000, 2, 1, 1, 88000),
+        ("Deniz Kurt", 625, "İspanya", "Kadın", 50, 7, 154000, 3, 0, 0, 97000),
+        ("Selin Aslan", 700, "Fransa", "Kadın", 32, 3, 47000, 1, 1, 1, 63000),
+        ("Kerem Polat", 830, "Almanya", "Erkek", 45, 9, 180000, 2, 1, 1, 135000),
+        ("Derya Şimşek", 590, "Fransa", "Kadın", 55, 6, 56000, 2, 0, 0, 78000),
+        ("Onur Yalçın", 690, "İspanya", "Erkek", 37, 1, 112000, 3, 1, 1, 116000),
+        ("Buse Aksoy", 760, "Fransa", "Kadın", 30, 8, 25000, 2, 1, 1, 102000),
+        ("Hakan Erdem", 615, "Almanya", "Erkek", 43, 5, 131000, 1, 0, 0, 99000),
     ]
     import pandas as pd
+    with baglan() as conn:
+        conn.execute("DELETE FROM musteri_kayitlari WHERE ornek_mi=TRUE")
     for ad, skor, ulke, cinsiyet, yas, yil, bakiye, urun, kart, aktif, maas in ornekler:
         satir = dict(zip(OZELLIKLER, [skor, yas, yil, bakiye, urun, kart, aktif, maas, ulke, cinsiyet]))
         olasilik = float(MODELLER[SECILEN].predict_proba(pd.DataFrame([satir]))[0][1])
@@ -151,7 +164,7 @@ def ana_sayfa():
         except Exception as e:
             hata = str(e)
     with baglan() as conn:
-        son_kayitlar = conn.execute("SELECT soyad, ulke, kredi_skoru, yas, tahmin_olasiligi, tahmin_olasiligi >= 0.5 AS ayrilma_gercek, tahmin_zamani FROM musteri_kayitlari ORDER BY id DESC LIMIT 12").fetchall()
+        son_kayitlar = conn.execute("SELECT soyad, ulke, kredi_skoru, yas, tahmin_olasiligi, tahmin_olasiligi >= 0.5 AS ayrilma_gercek, tahmin_zamani FROM musteri_kayitlari ORDER BY id DESC LIMIT 20").fetchall()
     for kayit in son_kayitlar:
         kayit["ulke"] = {"France": "Fransa", "Germany": "Almanya", "Spain": "İspanya"}.get(kayit["ulke"], kayit["ulke"])
     return render_template("ana.html", sonuc=sonuc, hata=hata, kayitlar=son_kayitlar, metrikler=METRIKLER,
